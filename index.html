@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>snu-e-learning</title>
+<link rel="icon" type="image/png" href="images/logo .png">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; padding-bottom: 60px; }
+
+/* Navbar */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background-color: #f5f5f5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  z-index: 1000;
+}
+
+.navbar-left { display: flex; align-items: center; gap: 20px; }
+.navbar-left .logo img { width: 40px; height: 40px; border-radius: 50%; }
+.hamburger { font-size: 28px; cursor: pointer; user-select: none; }
+
+/* Navbar center text */
+.navbar-center { font-weight: bold; font-size: 16px; }
+
+/* Fullscreen button */
+#fullscreenBtn {
+  display: none;
+  padding: 8px 12px;
+  background-color: #99c2ff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #111;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+#fullscreenBtn:hover { background-color: #66a3ff; }
+
+/* Side Nav */
+.sidenav {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  height: calc(100% - 70px);
+  width: 0;
+  background-color: #f5f5f5;
+  overflow-x: hidden;
+  transition: width 0.4s ease;
+  padding-top: 20px;
+  z-index: 999;
+}
+.sidenav-link {
+  padding: 12px 20px;
+  color: #111;
+  cursor: pointer;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  transition: background 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidenav-link:hover { background-color: #cce0ff; }
+.sidenav-link.active { background-color: #99c2ff; }
+
+.contact-dropdown {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  margin-left: 10px;
+}
+.contact-dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  text-decoration: none;
+  color: #111;
+}
+.contact-dropdown a:hover { background-color: #cce0ff; }
+
+/* Overlay */
+#overlay {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 70px);
+  background-color: rgba(0,0,0,0.3);
+  display: none;
+  z-index: 998;
+  transition: opacity 0.3s ease;
+}
+
+/* Content */
+.content {
+  margin-top: 80px;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+/* PDF Container */
+.pdf-container {
+  width: 90%;
+  height: 80vh;
+  position: relative;
+}
+.pdf-container iframe { width: 100%; height: 100%; border: none; }
+
+/* Home Page Background */
+.home-background {
+  width: 100%;
+  height: calc(100vh - 70px);
+  background: url('images/background.jpg') center center / cover no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgb(255, 255, 255);
+  font-size: 24px;
+  font-weight: bold;
+}
+
+/* Footer */
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  background-color: #d0d0d0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  color: #111;
+  z-index: 1000;
+}
+
+@media(max-width: 768px) {
+  .pdf-container { width: 100%; height: 70vh; }
+  #fullscreenBtn { font-size: 14px; padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<div id="overlay" onclick="closeNav()"></div>
+
+<!-- Side Nav -->
+<div id="mySidenav" class="sidenav">
+  <div class="sidenav-link" onclick="goHome(this)"><i class="fa fa-home"></i> Home</div>
+  <div class="sidenav-link" onclick="showPDF('pdfs/BMS021 phys 1 book.pdf', this)"><i class="fa fa-book"></i> Physics 1</div>
+  <div class="sidenav-link" onclick="showPDF('pdfs/Engineering English.pdf', this)"><i class="fa fa-book"></i>Engineering English</div>
+  <div class="sidenav-link" onclick="showPDF('pdfs/Engineering Chemistry BMS022.pdf', this)"><i class="fa fa-book"></i> Engineering Chemistry</div>
+  <div class="sidenav-link" onclick="showPDF('pdfs/Engineering drawing MEE121.pdf', this)"><i class="fa fa-book"></i> Engineering Drawing</div>
+  <div class="sidenav-link" onclick="showPDF('pdfs/Mathematics1-BMS011.pdf', this)"><i class="fa fa-book"></i> Mathematics 1</div>
+  <div class="sidenav-link" onclick="showPDF('pdfs/mechanics 1 BMS012.pdf', this)"><i class="fa fa-book"></i> Mechanics 1</div>
+  <div class="sidenav-link" onclick="toggleContactDropdown(this)"><i class="fa fa-phone"></i> Contact Us
+    <div class="contact-dropdown" id="contactDropdown">
+      <a href="tel:+201021816035"><i class="fa fa-phone"></i> Call</a>
+      <a href="https://wa.me/+201146539919" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div class="navbar-left">
+    <span class="hamburger" onclick="toggleNav()">&#9776;</span>
+    <div class="logo"><img src="images/logo.jpg" alt="Logo"></div>
+  </div>
+  <div class="navbar-center">Suez National University E-Learning</div>
+  <button id="fullscreenBtn" onclick="toggleFullscreen()">Fullscreen</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+  <!-- Home background -->
+  <div id="homeContent" class="home-background">
+    Welcome to the E-Learning Platform
+  </div>
+
+  <!-- PDF container (hidden on home) -->
+  <div id="pdfContent" class="pdf-container" style="display:none;">
+    <iframe id="pdfViewer" src=""></iframe>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  Designed by Abdullah Mohamed. All rights reserved.
+  <a href="tel:+201021816035"><i class="fa fa-phone"></i></a>
+  <a href="https://wa.me/+201146539919" target="_blank"><i class="fab fa-whatsapp"></i></a>
+</div>
+
+<script>
+const sidenav = document.getElementById("mySidenav");
+const overlay = document.getElementById("overlay");
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+const homeContent = document.getElementById("homeContent");
+const pdfContent = document.getElementById("pdfContent");
+
+// Side Nav toggle
+function toggleNav() {
+  if (sidenav.style.width === "250px") {
+    sidenav.style.width = "0";
+    overlay.style.display = "none";
+  } else {
+    sidenav.style.width = "250px";
+    overlay.style.display = "block";
+  }
+}
+function closeNav() {
+  sidenav.style.width = "0";
+  overlay.style.display = "none";
+}
+
+// Show PDF
+function showPDF(pdfLink, selectedDiv) {
+  const links = document.querySelectorAll('.sidenav-link');
+  links.forEach(link => link.classList.remove('active'));
+  selectedDiv.classList.add('active');
+
+  pdfContent.style.display = "block";
+  homeContent.style.display = "none";
+  fullscreenBtn.style.display = "block";
+  document.getElementById('pdfViewer').src = pdfLink;
+}
+
+// Fullscreen toggle
+function toggleFullscreen() {
+  const pdf = document.getElementById('pdfViewer');
+  if (pdf.requestFullscreen) pdf.requestFullscreen();
+  else if (pdf.webkitRequestFullscreen) pdf.webkitRequestFullscreen();
+  else if (pdf.msRequestFullscreen) pdf.msRequestFullscreen();
+}
+
+// Contact Dropdown
+function toggleContactDropdown(div) {
+  const dropdown = document.getElementById("contactDropdown");
+  dropdown.style.maxHeight = (dropdown.style.maxHeight === "100px") ? "0" : "100px";
+}
+
+// Home link
+function goHome(selectedDiv) {
+  const links = document.querySelectorAll('.sidenav-link');
+  links.forEach(link => link.classList.remove('active'));
+  selectedDiv.classList.add('active');
+
+  pdfContent.style.display = "none";
+  homeContent.style.display = "flex";
+  fullscreenBtn.style.display = "none";
+  document.getElementById('pdfViewer').src = "";
+}
+</script>
+
+</body>
+</html>
